@@ -417,6 +417,9 @@ public class MoonBridge {
     // Average (high 32 bits) and maximum (low 32 bits) send time in microseconds, or -1
     public static native long getControllerSendStats();
 
+    // Current time on the clock used for the frame timestamps
+    public static native long getNativeTimeUs();
+
     public static native String getLaunchUrlQueryParameters();
 
     public static native byte guessControllerType(int vendorId, int productId);

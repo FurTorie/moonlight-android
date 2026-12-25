@@ -224,6 +224,11 @@ Java_com_limelight_nvstream_jni_MoonBridge_getEstimatedRttInfo(JNIEnv *env, jcla
 }
 
 JNIEXPORT jlong JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_getNativeTimeUs(JNIEnv *env, jclass clazz) {
+    return (jlong)LiGetMicroseconds();
+}
+
+JNIEXPORT jlong JNICALL
 Java_com_limelight_nvstream_jni_MoonBridge_getControllerSendStats(JNIEnv *env, jclass clazz) {
     uint32_t averageUs, maxUs;
 

@@ -142,6 +142,17 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // Personal optimized build that installs next to the official Artemis
+        dorian {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix ".dorian"
+            versionNameSuffix "-dorian"
+            resValue "string", "app_label", "Artemis Dorian"
+            resValue "string", "app_label_root", "Artemis Dorian (Root)"
+            resValue "string", "app_label_game", "Artemis Dorian"
+            signingConfig signingConfigs.debug
+        }
     }
 
     externalNativeBuild {

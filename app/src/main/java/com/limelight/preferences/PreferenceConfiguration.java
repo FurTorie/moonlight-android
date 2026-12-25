@@ -797,8 +797,10 @@ private static int getFramePacingValue(Context context) {
                 prefs.edit().putString(RESOLUTION_PREF_STRING, resStr).apply();
             }
 
-            config.width = PreferenceConfiguration.getWidthFromResolutionString(resStr);
-            config.height = PreferenceConfiguration.getHeightFromResolutionString(resStr);
+            // Video encoders need even dimensions, but removing the display cutout from the
+            // native resolution can give an odd one (3200 - 161 = 3039)
+            config.width = PreferenceConfiguration.getWidthFromResolutionString(resStr) & ~1;
+            config.height = PreferenceConfiguration.getHeightFromResolutionString(resStr) & ~1;
             config.fps = Float.parseFloat(prefs.getString(FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS));
         }
 

@@ -1918,6 +1918,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     public boolean handleMotionEvent(MotionEvent event) {
+        LatencyTracker.onGamepadEvent(event);
+
         InputDeviceContext context = getContextForEvent(event);
         if (context == null) {
             return true;
@@ -2459,6 +2461,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     public boolean handleButtonUp(KeyEvent event) {
+        LatencyTracker.onGamepadEvent(event);
+
         InputDeviceContext context = getContextForEvent(event);
         if (context == null) {
             return true;
@@ -2706,6 +2710,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     public boolean handleButtonDown(KeyEvent event) {
+        LatencyTracker.onGamepadEvent(event);
+
         InputDeviceContext context = getContextForEvent(event);
         if (context == null) {
             return true;

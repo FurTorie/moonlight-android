@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -16,6 +17,7 @@ import org.jcodec.codecs.h264.io.model.VUIParameters;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.input.LatencyTracker;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -84,10 +86,19 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Update stats using real decode time: enqueue->dequeue, instead of uptime - PTS
     private void updateDecodeLatencyStats(long presentationTimeUs) {
-        Long enqNs = enqueueNsByPtsUs.get(presentationTimeUs);
+        Long enqNs;
+        synchronized (enqueueNsByPtsUs) {
+            enqNs = enqueueNsByPtsUs.get(presentationTimeUs);
+            // Also forget the older frames that were dropped without being shown,
+            // otherwise the list grows for as long as the stream runs
+            while (enqueueNsByPtsUs.size() > 0 && enqueueNsByPtsUs.keyAt(0) <= presentationTimeUs) {
+                enqueueNsByPtsUs.removeAt(0);
+            }
+        }
         if (enqNs != null) {
-            enqueueNsByPtsUs.delete(presentationTimeUs);
-            long decMs = (System.nanoTime() - enqNs) / 1_000_000L;
+            long decNs = System.nanoTime() - enqNs;
+            LatencyTracker.onFrameDecoded(decNs);
+            long decMs = decNs / 1_000_000L;
             if (decMs >= 0 && decMs < 1000) {
                 activeWindowVideoStats.decoderTimeMs += decMs;
                 if (!USE_FRAME_RENDER_TIME) {
@@ -778,10 +789,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             }
         }
 
-        if (USE_FRAME_RENDER_TIME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if ((USE_FRAME_RENDER_TIME || latencyTrackingEnabled()) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             videoDecoder.setOnFrameRenderedListener(new MediaCodec.OnFrameRenderedListener() {
                 @Override
                 public void onFrameRendered(MediaCodec mediaCodec, long presentationTimeUs, long renderTimeNanos) {
+                    LatencyTracker.onFrameDisplayed(renderTimeNanos - (presentationTimeUs * 1000L));
                     long delta = (renderTimeNanos / 1000000L) - (presentationTimeUs / 1000);
                     if (delta >= 0 && delta < 1000) {
                         if (USE_FRAME_RENDER_TIME) {
@@ -1575,6 +1587,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @Override
     public void start() {
+        if (latencyTrackingEnabled()) {
+            LatencyTracker.start(context, String.format(Locale.US,
+                    "%s %s, Android %s, %dx%d, %.0f images/s, %d kbit/s, frame pacing %d, low delays %b, decoder %s",
+                    Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, initialWidth, initialHeight,
+                    prefs.fps, prefs.bitrate, prefs.framePacing, preferLowerDelays, videoDecoder.getName()));
+        }
         startRendererThread();
         startChoreographerThread();
     }
@@ -1644,7 +1662,22 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @Override
     public void cleanup() {
+        LatencyTracker.stop();
         videoDecoder.release();
+    }
+
+    private boolean latencyTrackingEnabled() {
+        return prefs.enablePerfOverlay || prefs.enablePerfLogging;
+    }
+
+    @SuppressLint("DefaultLocale")
+    private String formatLatency(LatencyTracker.Sample sample) {
+        if (sample.inputAvg < 0) {
+            return context.getString(R.string.perf_overlay_no_input, sample.screenAvg, sample.screenMax);
+        }
+        return context.getString(R.string.perf_overlay_input_latency, sample.total,
+                sample.inputAvg, sample.inputMax, Math.max(0, sample.sendAvg), Math.max(0, sample.sendMax),
+                sample.screenAvg, sample.screenMax);
     }
 
     @Override
@@ -1686,7 +1719,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     timestampUs, codecFlags);
 
             // Track enqueue time for this PTS
-            try { enqueueNsByPtsUs.put(timestampUs, System.nanoTime()); } catch (Throwable ignored) {}
+            synchronized (enqueueNsByPtsUs) {
+                enqueueNsByPtsUs.put(timestampUs, System.nanoTime());
+            }
 
             // We need a new buffer now
             nextInputBufferIndex = -1;
@@ -1875,6 +1910,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                 (float)lastTwo.totalHostProcessingLatency / 10 / lastTwo.framesWithHostProcessingLatency)).append('\n');
                     }
                     sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
+                }
+                VideoStatsFps windowFps = activeWindowVideoStats.getFps();
+                int hostFrames = activeWindowVideoStats.framesWithHostProcessingLatency;
+                LatencyTracker.Sample latency = LatencyTracker.finishWindow(rttInfo,
+                        hostFrames > 0 ? activeWindowVideoStats.totalHostProcessingLatency / 10f / hostFrames : -1,
+                        hostFrames > 0 ? activeWindowVideoStats.maxHostProcessingLatency / 10f : -1,
+                        windowFps.receivedFps, windowFps.renderedFps,
+                        100f * activeWindowVideoStats.framesLost / Math.max(1, activeWindowVideoStats.totalFrames));
+                if (latency != null) {
+                    sb.append('\n').append(formatLatency(latency));
                 }
                 String fullLog = sb.toString();
                 if(prefs.enablePerfOverlay) {
@@ -2122,6 +2167,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             // We will count DU queue time as part of decoding, because it is directly
             // caused by a slow decoder.
             activeWindowVideoStats.totalTimeMs += (enqueueTimeUs - receiveTimeUs) / 1000;
+            LatencyTracker.onFrameReceived(enqueueTimeUs - receiveTimeUs);
         }
 
         if (!fetchNextInputBuffer()) {

@@ -223,6 +223,17 @@ Java_com_limelight_nvstream_jni_MoonBridge_getEstimatedRttInfo(JNIEnv *env, jcla
     return ((uint64_t)rtt << 32U) | variance;
 }
 
+JNIEXPORT jlong JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_getControllerSendStats(JNIEnv *env, jclass clazz) {
+    uint32_t averageUs, maxUs;
+
+    if (!LiGetControllerSendStats(&averageUs, &maxUs)) {
+        return -1;
+    }
+
+    return (jlong)(((uint64_t)averageUs << 32U) | maxUs);
+}
+
 JNIEXPORT jstring JNICALL
 Java_com_limelight_nvstream_jni_MoonBridge_getLaunchUrlQueryParameters(JNIEnv *env, jclass clazz) {
     return (*env)->NewStringUTF(env, LiGetLaunchUrlQueryParameters());

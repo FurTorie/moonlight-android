@@ -121,6 +121,8 @@
     <string name="perf_overlay_hostprocessinglatency">Latence de traitement de l\'hôte min/max/moyenne : %1$.1f/%2$.1f/%3$.1f ms</string>
     <string name="perf_overlay_netdrops">Images perdues par votre connexion réseau : %1$.2f%%</string>
     <string name="perf_overlay_netlatency">Latence réseau moyenne : %1$d ms (variance : %2$d ms)</string>
+    <string name="perf_overlay_input_latency">Manette → écran : ~%1$.0f ms\nManette %2$.0f ms (max %3$.0f) · envoi %4$.1f ms (max %5$.0f) · écran %6$.0f ms (max %7$.0f)</string>
+    <string name="perf_overlay_no_input">Manette → écran : bouge la manette · écran %1$.0f ms (max %2$.0f)</string>
     <string name="perf_overlay_dectime">Temps moyen de décodage : %1$.2f ms</string>
 
     <!-- AppList activity -->

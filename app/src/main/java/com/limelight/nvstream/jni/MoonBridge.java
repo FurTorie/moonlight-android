@@ -414,6 +414,9 @@ public class MoonBridge {
     // The RTT is in the top 32 bits, and the RTT variance is in the bottom 32 bits
     public static native long getEstimatedRttInfo();
 
+    // Average (high 32 bits) and maximum (low 32 bits) send time in microseconds, or -1
+    public static native long getControllerSendStats();
+
     public static native String getLaunchUrlQueryParameters();
 
     public static native byte guessControllerType(int vendorId, int productId);

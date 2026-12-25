@@ -789,7 +789,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             }
         }
 
-        if ((USE_FRAME_RENDER_TIME || latencyTrackingEnabled()) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             videoDecoder.setOnFrameRenderedListener(new MediaCodec.OnFrameRenderedListener() {
                 @Override
                 public void onFrameRendered(MediaCodec mediaCodec, long presentationTimeUs, long renderTimeNanos) {
@@ -1587,12 +1587,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @Override
     public void start() {
-        if (latencyTrackingEnabled()) {
-            LatencyTracker.start(context, String.format(Locale.US,
-                    "%s %s, Android %s, %dx%d, %.0f images/s, %d kbit/s, frame pacing %d, low delays %b, decoder %s",
-                    Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, initialWidth, initialHeight,
-                    prefs.fps, prefs.bitrate, prefs.framePacing, preferLowerDelays, videoDecoder.getName()));
-        }
+        LatencyTracker.start(context, String.format(Locale.US,
+                "%s %s, Android %s, %dx%d, %.0f images/s, %d kbit/s, frame pacing %d, low delays %b, decoder %s",
+                Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, initialWidth, initialHeight,
+                prefs.fps, prefs.bitrate, prefs.framePacing, preferLowerDelays, videoDecoder.getName()));
         startRendererThread();
         startChoreographerThread();
     }
@@ -1664,10 +1662,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     public void cleanup() {
         LatencyTracker.stop();
         videoDecoder.release();
-    }
-
-    private boolean latencyTrackingEnabled() {
-        return prefs.enablePerfOverlay || prefs.enablePerfLogging;
     }
 
     @SuppressLint("DefaultLocale")
@@ -1807,6 +1801,15 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         // Flip stats windows roughly every second
         if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
+            long rttInfo = MoonBridge.getEstimatedRttInfo();
+            VideoStatsFps windowFps = activeWindowVideoStats.getFps();
+            int hostFrames = activeWindowVideoStats.framesWithHostProcessingLatency;
+            LatencyTracker.Sample latency = LatencyTracker.finishWindow(rttInfo,
+                    hostFrames > 0 ? activeWindowVideoStats.totalHostProcessingLatency / 10f / hostFrames : -1,
+                    hostFrames > 0 ? activeWindowVideoStats.maxHostProcessingLatency / 10f : -1,
+                    windowFps.receivedFps, windowFps.renderedFps,
+                    100f * activeWindowVideoStats.framesLost / Math.max(1, activeWindowVideoStats.totalFrames));
+
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 VideoStats lastTwo = new VideoStats();
                 lastTwo.add(lastWindowVideoStats);
@@ -1825,7 +1828,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 }
 
                 float decodeTimeMs = (float)lastTwo.decoderTimeMs / lastTwo.totalFramesReceived;
-                long rttInfo = MoonBridge.getEstimatedRttInfo();
                 StringBuilder sb = new StringBuilder();
                 if(prefs.enablePerfOverlayLite){
                     if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
@@ -1911,13 +1913,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     }
                     sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
                 }
-                VideoStatsFps windowFps = activeWindowVideoStats.getFps();
-                int hostFrames = activeWindowVideoStats.framesWithHostProcessingLatency;
-                LatencyTracker.Sample latency = LatencyTracker.finishWindow(rttInfo,
-                        hostFrames > 0 ? activeWindowVideoStats.totalHostProcessingLatency / 10f / hostFrames : -1,
-                        hostFrames > 0 ? activeWindowVideoStats.maxHostProcessingLatency / 10f : -1,
-                        windowFps.receivedFps, windowFps.renderedFps,
-                        100f * activeWindowVideoStats.framesLost / Math.max(1, activeWindowVideoStats.totalFrames));
                 if (latency != null) {
                     sb.append('\n').append(formatLatency(latency));
                 }

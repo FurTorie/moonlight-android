@@ -1,8 +1,10 @@
 package com.limelight.binding.input;
 
 import android.content.ContentResolver;
+import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.net.Uri;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
@@ -11,6 +13,8 @@ import android.os.Environment;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.InputEvent;
+
+import androidx.annotation.RequiresApi;
 
 import com.limelight.LimeLog;
 import com.limelight.nvstream.jni.MoonBridge;
@@ -37,6 +41,7 @@ import java.util.concurrent.Executors;
 public final class LatencyTracker {
     private static final String DIRECTORY = "ArtemisDorian";
     private static final long MAX_ACTIVE_GAP_MS = 1000;
+    private static final int MAX_FILES = 30;
 
     private static final class Stat {
         private long count, sum, max;
@@ -234,6 +239,7 @@ public final class LatencyTracker {
                 values.put(MediaStore.MediaColumns.MIME_TYPE, "text/csv");
                 values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + DIRECTORY);
                 ContentResolver resolver = appContext.getContentResolver();
+                deleteOldFiles(resolver);
                 Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 stream = uri == null ? null : resolver.openOutputStream(uri);
             } else {
@@ -254,6 +260,27 @@ public final class LatencyTracker {
         } catch (IOException | RuntimeException e) {
             LimeLog.warning("Unable to create the latency log: " + e);
             writer = null;
+        }
+    }
+
+    // Logs are written for every stream, so only keep the most recent ones
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private static void deleteOldFiles(ContentResolver resolver) {
+        Uri downloads = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        try (Cursor cursor = resolver.query(downloads, new String[]{MediaStore.MediaColumns._ID},
+                MediaStore.MediaColumns.OWNER_PACKAGE_NAME + "=? AND " +
+                        MediaStore.MediaColumns.DISPLAY_NAME + " LIKE 'latence-%'",
+                new String[]{appContext.getPackageName()},
+                MediaStore.MediaColumns.DISPLAY_NAME + " DESC")) {
+            if (cursor == null) {
+                return;
+            }
+            cursor.moveToPosition(MAX_FILES - 2);
+            while (cursor.moveToNext()) {
+                resolver.delete(ContentUris.withAppendedId(downloads, cursor.getLong(0)), null, null);
+            }
+        } catch (RuntimeException e) {
+            LimeLog.warning("Unable to clean up the latency logs: " + e);
         }
     }
 

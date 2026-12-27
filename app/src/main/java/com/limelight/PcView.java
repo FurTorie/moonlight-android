@@ -210,6 +210,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // If the app was first opened by something other than its icon (an installer, for example),
+        // Android answers the icon with a second PcView on top of the running stream instead of
+        // returning to it. Closing it reveals the screen that the user left.
+        if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) {
+            finish();
+            overridePendingTransition(0, 0);
+            return;
+        }
+
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
         inForeground = true;

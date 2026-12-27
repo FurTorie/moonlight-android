@@ -6,6 +6,8 @@
 #include <arpa/inet.h>
 #include <string.h>
 
+#include <opus.h>
+
 #include "minisdl.h"
 #include "controller_type.h"
 #include "controller_list.h"
@@ -19,6 +21,57 @@ JNIEXPORT void JNICALL
 Java_com_limelight_nvstream_jni_MoonBridge_sendExecServerCmd(JNIEnv *env, jclass clazz,
                                                              jint cmdId) {
     LiSendExecServerCmd(cmdId);
+}
+
+// Only used by the microphone thread
+static OpusEncoder* microphoneEncoder;
+
+JNIEXPORT void JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_stopMicrophone(JNIEnv *env, jclass clazz) {
+    if (microphoneEncoder != NULL) {
+        opus_encoder_destroy(microphoneEncoder);
+        microphoneEncoder = NULL;
+    }
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_startMicrophone(JNIEnv *env, jclass clazz) {
+    int err;
+
+    Java_com_limelight_nvstream_jni_MoonBridge_stopMicrophone(env, clazz);
+    microphoneEncoder = opus_encoder_create(48000, 1, OPUS_APPLICATION_VOIP, &err);
+    if (microphoneEncoder == NULL || err != OPUS_OK) {
+        microphoneEncoder = NULL;
+        return JNI_FALSE;
+    }
+
+    opus_encoder_ctl(microphoneEncoder, OPUS_SET_BITRATE(48000));
+    opus_encoder_ctl(microphoneEncoder, OPUS_SET_SIGNAL(OPUS_SIGNAL_VOICE));
+    // Keep decoding resources free on slower devices
+    opus_encoder_ctl(microphoneEncoder, OPUS_SET_COMPLEXITY(5));
+    // Each packet carries a small copy of the previous one to repair Wi-Fi losses
+    opus_encoder_ctl(microphoneEncoder, OPUS_SET_INBAND_FEC(1));
+    opus_encoder_ctl(microphoneEncoder, OPUS_SET_PACKET_LOSS_PERC(10));
+    return JNI_TRUE;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_sendMicrophoneFrame(JNIEnv *env, jclass clazz, jshortArray samples) {
+    unsigned char packet[1275];
+    jshort pcm[960];
+
+    if (microphoneEncoder == NULL || (*env)->GetArrayLength(env, samples) != 960) {
+        return -1;
+    }
+    (*env)->GetShortArrayRegion(env, samples, 0, 960, pcm);
+
+    opus_int32 length = opus_encode(microphoneEncoder, pcm, 960, packet, sizeof(packet));
+    return length > 0 ? LiSendMicrophoneOpusData(packet, length) : -1;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_getHostFeatureFlags(JNIEnv *env, jclass clazz) {
+    return (jint)LiGetHostFeatureFlags();
 }
 
 JNIEXPORT void JNICALL

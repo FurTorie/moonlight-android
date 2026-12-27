@@ -745,4 +745,13 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+    <string name="title_checkbox_enable_microphone">Send microphone to the PC</string>
+    <string name="summary_checkbox_enable_microphone">Use this device\'s microphone on the PC while streaming. Requires a compatible host.</string>
+    <string name="game_menu_enable_microphone">Turn microphone on</string>
+    <string name="game_menu_disable_microphone">Mute microphone</string>
+    <string name="microphone_on">Microphone on</string>
+    <string name="microphone_off">Microphone muted</string>
+    <string name="microphone_unsupported">This PC does not accept a microphone</string>
+    <string name="microphone_permission_denied">Microphone permission denied</string>
+    <string name="microphone_failed">The microphone could not be started</string>
 </resources>

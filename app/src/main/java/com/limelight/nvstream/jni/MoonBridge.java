@@ -358,6 +358,19 @@ public class MoonBridge {
 
     public static native void sendEmptyPayload();
 
+    /** The host accepts microphone packets (Limelight.h). */
+    public static final int LI_FF_CLIENT_MICROPHONE = 0x00010000;
+
+    public static native int getHostFeatureFlags();
+
+    /** Microphone calls must all come from the capture thread. */
+    public static native boolean startMicrophone();
+
+    /** Encodes and sends exactly 960 mono samples at 48 kHz. */
+    public static native int sendMicrophoneFrame(short[] samples);
+
+    public static native void stopMicrophone();
+
     public static native void sendMouseMove(short deltaX, short deltaY);
 
     public static native void sendMousePosition(short x, short y, short referenceWidth, short referenceHeight);

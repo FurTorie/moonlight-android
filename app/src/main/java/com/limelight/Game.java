@@ -10,6 +10,7 @@ import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
+import com.limelight.binding.audio.MicrophoneStreamer;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
@@ -58,6 +59,7 @@ import android.annotation.TargetApi;
 import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
 import android.app.Service;
+import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
@@ -3451,6 +3453,57 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public void stageComplete(String stage) {
     }
 
+    private static final int REQUEST_MICROPHONE = 0x4D49;
+
+    private final MicrophoneStreamer microphone = new MicrophoneStreamer(() -> runOnUiThread(() -> {
+        if (connected) {
+            Toast.makeText(this, R.string.microphone_failed, Toast.LENGTH_LONG).show();
+        }
+    }));
+
+    public boolean isMicrophoneOn() {
+        return microphone.isRunning();
+    }
+
+    public void toggleMicrophone() {
+        if (microphone.isRunning()) {
+            microphone.stop();
+            Toast.makeText(this, R.string.microphone_off, Toast.LENGTH_SHORT).show();
+        } else {
+            startMicrophone();
+        }
+    }
+
+    private void startMicrophone() {
+        if (!connected || microphone.isRunning()) {
+            return;
+        }
+        if (!MicrophoneStreamer.isSupportedByHost()) {
+            Toast.makeText(this, R.string.microphone_unsupported, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MICROPHONE);
+            return;
+        }
+        microphone.start();
+        Toast.makeText(this, R.string.microphone_on, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        // An empty result means that the request was interrupted
+        if (requestCode == REQUEST_MICROPHONE && grantResults.length > 0) {
+            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startMicrophone();
+            } else {
+                Toast.makeText(this, R.string.microphone_permission_denied, Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
@@ -3468,6 +3521,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // during the process of stopping this one.
             new Thread() {
                 public void run() {
+                    // Nothing may use the connection once it is being torn down
+                    microphone.stop();
                     conn.stop();
                     if (httpConn != null && quitOnStop) {
                         try {
@@ -3715,6 +3770,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 if (prefConfig.preventPacketLoss) {
                     timerHandler.postDelayed(backgroundPing, 1000);
+                }
+
+                if (prefConfig.enableMicrophone) {
+                    startMicrophone();
                 }
             }
         });

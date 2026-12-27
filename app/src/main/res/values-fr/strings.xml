@@ -592,4 +592,13 @@
     <string name="title_checkbox_remember_zoom_pan">Mémoriser le zoom et le panoramique</string>
     <string name="summary_checkbox_remember_zoom_pan">Enregistre la position de zoom et de panoramique entre les sessions.</string>
     <string name="title_edit_profile">Modifier le profil</string>
+    <string name="title_checkbox_enable_microphone">Envoyer le micro au PC</string>
+    <string name="summary_checkbox_enable_microphone">Utilise le micro de cet appareil sur le PC pendant le stream. Nécessite un hôte compatible.</string>
+    <string name="game_menu_enable_microphone">Activer le micro</string>
+    <string name="game_menu_disable_microphone">Couper le micro</string>
+    <string name="microphone_on">Micro activé</string>
+    <string name="microphone_off">Micro coupé</string>
+    <string name="microphone_unsupported">Ce PC n\'accepte pas de micro</string>
+    <string name="microphone_permission_denied">Accès au micro refusé</string>
+    <string name="microphone_failed">Le micro n\'a pas pu démarrer</string>
 </resources>

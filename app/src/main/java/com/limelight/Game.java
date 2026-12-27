@@ -11,6 +11,7 @@ import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
 import com.limelight.binding.audio.MicrophoneStreamer;
+import com.limelight.binding.video.CameraStreamer;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
@@ -809,6 +810,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 new ComputerDetails.AddressTuple(host, port),
                 httpsPort, uniqueId, config,
                 PlatformBinding.getCryptoProvider(this), serverCert);
+        camera = new CameraStreamer(getApplicationContext(), () -> runOnUiThread(() -> {
+            if (connected) {
+                Toast.makeText(this, R.string.camera_failed, Toast.LENGTH_LONG).show();
+            }
+        }), conn.getServerAddress().address, conn.getServerAddress().port, conn.getSessionKey());
         controllerHandler = new ControllerHandler(this, conn, this, prefConfig);
         keyboardTranslator = new KeyboardTranslator(prefConfig);
 
@@ -1776,6 +1782,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private AndroidAudioRenderer audioRenderer;
     private boolean inBackground;
     private boolean resumeMicrophone;
+    private boolean resumeCamera;
     private final Runnable backgroundTimeout = () -> {
         LimeLog.info("Background time limit reached");
         disconnect();
@@ -1798,6 +1805,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         controllerHandler.pause();
         resumeMicrophone = microphone.isRunning();
         microphone.stop();
+        resumeCamera = camera.isRunning();
+        camera.stop();
         audioRenderer.setMuted(!prefConfig.backgroundAudio);
 
         long limitMs = prefConfig.backgroundTimeoutMinutes * 60_000L;
@@ -1836,6 +1845,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
                 if (resumeMicrophone) {
                     startMicrophone();
+                }
+                if (resumeCamera) {
+                    startCamera();
                 }
             }
         }
@@ -3556,6 +3568,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private static final int REQUEST_MICROPHONE = 0x4D49;
+    private static final int REQUEST_CAMERA = 0x4341;
     private static final int REQUEST_NOTIFICATIONS = 0x4E4F;
     private static final String NOTIFICATION_REQUESTED = "NotificationRequested";
 
@@ -3575,6 +3588,57 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             Toast.makeText(this, R.string.microphone_off, Toast.LENGTH_SHORT).show();
         } else {
             startMicrophone();
+        }
+    }
+
+    private CameraStreamer camera;
+    private boolean cameraAfterMicrophone;
+
+    public boolean isCameraOn() {
+        return camera.isRunning();
+    }
+
+    public void toggleCamera() {
+        if (camera.isRunning()) {
+            camera.stop();
+            Toast.makeText(this, R.string.camera_off, Toast.LENGTH_SHORT).show();
+        } else {
+            startCamera();
+        }
+    }
+
+    public void switchCamera() {
+        camera.switchCamera();
+    }
+
+    private void startCamera() {
+        if (!connected || camera.isRunning()) {
+            return;
+        }
+        if (!CameraStreamer.isSupportedByHost()) {
+            Toast.makeText(this, R.string.camera_unsupported, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA);
+            return;
+        }
+        camera.start();
+        Toast.makeText(this, R.string.camera_on, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Starts what the settings ask for. Android handles one permission request at a time. */
+    private void startWantedDevices() {
+        if (prefConfig.enableMicrophone) {
+            startMicrophone();
+            if (prefConfig.enableCamera && !microphone.isRunning() && MicrophoneStreamer.isSupportedByHost()) {
+                cameraAfterMicrophone = true;
+                return;
+            }
+        }
+        if (prefConfig.enableCamera) {
+            startCamera();
         }
     }
 
@@ -3598,8 +3662,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_NOTIFICATIONS && prefConfig.enableMicrophone) {
-            startMicrophone();
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            startWantedDevices();
         }
         // An empty result means that the request was interrupted
         if (requestCode == REQUEST_MICROPHONE && grantResults.length > 0) {
@@ -3607,6 +3671,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 startMicrophone();
             } else {
                 Toast.makeText(this, R.string.microphone_permission_denied, Toast.LENGTH_LONG).show();
+            }
+        }
+        if (requestCode == REQUEST_MICROPHONE && cameraAfterMicrophone) {
+            cameraAfterMicrophone = false;
+            startCamera();
+        }
+        if (requestCode == REQUEST_CAMERA && grantResults.length > 0) {
+            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startCamera();
+            } else {
+                Toast.makeText(this, R.string.camera_permission_denied, Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -3630,6 +3705,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             new Thread() {
                 public void run() {
                     // Nothing may use the connection once it is being torn down
+                    camera.stop();
                     microphone.stop();
                     conn.stop();
                     if (httpConn != null && quitOnStop) {
@@ -3883,11 +3959,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && prefConfig.keepInBackground
                         && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                         && !tombstonePrefs.getBoolean(NOTIFICATION_REQUESTED, false)) {
-                    // Ask once. The microphone follows, because Android handles one request at a time.
+                    // Ask once. The microphone and camera follow, because Android handles one request at a time.
                     tombstonePrefs.edit().putBoolean(NOTIFICATION_REQUESTED, true).apply();
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
-                } else if (prefConfig.enableMicrophone) {
-                    startMicrophone();
+                } else {
+                    startWantedDevices();
                 }
             }
         });

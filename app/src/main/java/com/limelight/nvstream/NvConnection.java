@@ -104,6 +104,15 @@ public class NvConnection {
         connectionAllowed.release();
     }
 
+    public ComputerDetails.AddressTuple getServerAddress() {
+        return context.serverAddress;
+    }
+
+    /** Key shared with the host for this connection only. */
+    public byte[] getSessionKey() {
+        return context.riKey.getEncoded();
+    }
+
     private InetAddress resolveServerAddress() throws IOException {
         // Try to find an address that works for this host
         InetAddress[] addrs = InetAddress.getAllByName(context.serverAddress.address);

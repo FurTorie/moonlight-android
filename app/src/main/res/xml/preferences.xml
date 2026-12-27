@@ -307,6 +307,18 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="group_audio_camera"
+        android:title="@string/group_audio_camera"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_camera"
+            android:summary="@string/summary_checkbox_enable_camera"
+            android:title="@string/title_checkbox_enable_camera"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="group_gamepad_general"
         android:title="@string/group_gamepad_general"
         app:iconSpaceReserved="false">

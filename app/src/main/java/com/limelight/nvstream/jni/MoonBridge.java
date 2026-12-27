@@ -361,6 +361,9 @@ public class MoonBridge {
     /** The host accepts microphone packets (Limelight.h). */
     public static final int LI_FF_CLIENT_MICROPHONE = 0x00010000;
 
+    /** The host accepts a camera connection. */
+    public static final int LI_FF_CLIENT_CAMERA = 0x00040000;
+
     public static native int getHostFeatureFlags();
 
     /** Stops the host from sending video. Older hosts ignore it and keep sending. */

@@ -745,6 +745,17 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+    <string name="group_audio_camera">Camera</string>
+    <string name="title_checkbox_enable_camera">Send camera to the PC</string>
+    <string name="summary_checkbox_enable_camera">Use this device\'s camera as a webcam on the PC while streaming. Requires a compatible host with Windows 11.</string>
+    <string name="game_menu_enable_camera">Turn camera on</string>
+    <string name="game_menu_disable_camera">Turn camera off</string>
+    <string name="game_menu_switch_camera">Switch front/back camera</string>
+    <string name="camera_on">Camera on</string>
+    <string name="camera_off">Camera off</string>
+    <string name="camera_unsupported">This PC does not accept a camera</string>
+    <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="camera_failed">The camera stopped</string>
     <string name="title_checkbox_enable_microphone">Send microphone to the PC</string>
     <string name="summary_checkbox_enable_microphone">Use this device\'s microphone on the PC while streaming. Requires a compatible host.</string>
     <string name="game_menu_enable_microphone">Turn microphone on</string>
@@ -791,8 +802,8 @@
     <string name="section_image_summary">Resolution, bitrate, HDR, virtual display</string>
     <string name="section_smooth">Smoothness and latency</string>
     <string name="section_smooth_summary">Frame pacing, refresh rate, network</string>
-    <string name="section_audio">Sound and microphone</string>
-    <string name="section_audio_summary">Surround sound, PC audio, microphone</string>
+    <string name="section_audio">Sound, mic and camera</string>
+    <string name="section_audio_summary">Surround sound, PC audio, microphone, camera</string>
     <string name="section_gamepad">Gamepad</string>
     <string name="section_gamepad_summary">Buttons, rumble, motion, USB</string>
     <string name="section_touch">Touch and mouse</string>

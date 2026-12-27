@@ -317,6 +317,13 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(game.isMicrophoneOn() ? R.string.game_menu_disable_microphone : R.string.game_menu_enable_microphone), true,
                 game::toggleMicrophone));
 
+        options.add(new MenuOption(getString(game.isCameraOn() ? R.string.game_menu_disable_camera : R.string.game_menu_enable_camera), true,
+                game::toggleCamera));
+        if (game.isCameraOn()) {
+            options.add(new MenuOption(getString(R.string.game_menu_switch_camera), true,
+                    game::switchCamera));
+        }
+
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true,
                 game::toggleKeyboard));
 

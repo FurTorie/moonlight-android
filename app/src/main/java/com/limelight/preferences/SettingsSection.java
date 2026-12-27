@@ -14,7 +14,7 @@ enum SettingsSection {
     SMOOTH(R.string.section_smooth, R.string.section_smooth_summary, R.drawable.ic_section_smooth,
             "group_smooth_pacing", "group_smooth_latency"),
     AUDIO(R.string.section_audio, R.string.section_audio_summary, R.drawable.ic_section_audio,
-            "group_audio_output", "group_audio_microphone"),
+            "group_audio_output", "group_audio_microphone", "group_audio_camera"),
     GAMEPAD(R.string.section_gamepad, R.string.section_gamepad_summary, R.drawable.ic_section_gamepad,
             "group_gamepad_general", "group_gamepad_rumble", "group_gamepad_motion", "group_gamepad_mouse", "group_gamepad_compat"),
     TOUCH(R.string.section_touch, R.string.section_touch_summary, R.drawable.ic_section_touch,

@@ -3607,10 +3607,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
-    public void switchCamera() {
-        camera.switchCamera();
-    }
-
     private void startCamera() {
         if (!connected || camera.isRunning()) {
             return;
@@ -3625,7 +3621,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return;
         }
         camera.start();
-        Toast.makeText(this, R.string.camera_on, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.camera_on, Toast.LENGTH_LONG).show();
     }
 
     /** Starts what the settings ask for. Android handles one permission request at a time. */

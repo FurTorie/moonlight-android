@@ -362,7 +362,7 @@ public class MoonBridge {
     public static final int LI_FF_CLIENT_MICROPHONE = 0x00010000;
 
     /** The host accepts a camera connection. */
-    public static final int LI_FF_CLIENT_CAMERA = 0x00040000;
+    public static final int LI_FF_CLIENT_CAMERA = 0x00080000;
 
     public static native int getHostFeatureFlags();
 

@@ -18,7 +18,8 @@ public class AndroidAudioRenderer implements AudioRenderer {
     private final Context context;
     private final boolean enableAudioFx;
 
-    private AudioTrack track;
+    private volatile AudioTrack track;
+    private volatile boolean muted;
 
     public AndroidAudioRenderer(Context context, boolean enableAudioFx) {
         this.context = context;
@@ -177,12 +178,29 @@ public class AndroidAudioRenderer implements AudioRenderer {
             }
         }
 
+        if (track != null && muted) {
+            track.setVolume(0);
+        }
+
         if (track == null) {
             // Couldn't create any audio track for playback
             return -2;
         }
 
         return 0;
+    }
+
+    /** Audio keeps flowing at zero volume, because pausing the track could block the audio thread. */
+    public void setMuted(boolean muted) {
+        this.muted = muted;
+        AudioTrack track = this.track;
+        if (track != null) {
+            try {
+                track.setVolume(muted ? 0 : 1);
+            } catch (IllegalStateException e) {
+                // The stream is ending
+            }
+        }
     }
 
     @Override

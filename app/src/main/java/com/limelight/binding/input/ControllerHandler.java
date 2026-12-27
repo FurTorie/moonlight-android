@@ -129,6 +129,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final Handler backgroundThreadHandler;
     private boolean hasGameController;
     private boolean stopped = false;
+    private volatile boolean paused = false;
 
     private final PreferenceConfiguration prefConfig;
     private short currentControllers, initialControllers;
@@ -266,6 +267,41 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         InputDeviceContext newContext = createInputDeviceContextForDevice(device);
         newContext.migrateContext(existingContext);
         inputDeviceContexts.put(deviceId, newContext);
+    }
+
+    /** Releases every control on the host and ignores gamepads until resume(). */
+    public void pause() {
+        if (stopped || paused) {
+            return;
+        }
+        for (int i = 0; i < inputDeviceContexts.size(); i++) {
+            inputDeviceContexts.valueAt(i).resetInputs();
+        }
+        for (int i = 0; i < usbDeviceContexts.size(); i++) {
+            usbDeviceContexts.valueAt(i).resetInputs();
+        }
+        defaultContext.resetInputs();
+
+        for (int i = 0; i < inputDeviceContexts.size(); i++) {
+            sendNeutralInputs(inputDeviceContexts.valueAt(i));
+        }
+        for (int i = 0; i < usbDeviceContexts.size(); i++) {
+            sendNeutralInputs(usbDeviceContexts.valueAt(i));
+        }
+        sendNeutralInputs(defaultContext);
+        paused = true;
+        deviceVibrator.cancel();
+    }
+
+    public void resume() {
+        paused = false;
+    }
+
+    private void sendNeutralInputs(GenericControllerContext context) {
+        // Never announce a gamepad that hasn't been used yet
+        if (context.assignedControllerNumber) {
+            sendControllerInputPacket(context);
+        }
     }
 
     public void stop() {
@@ -1213,6 +1249,11 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     private void sendControllerInputPacket(GenericControllerContext originalContext) {
+        if (paused) {
+            // USB gamepads keep reporting in the background
+            return;
+        }
+
         assignControllerNumberIfNeeded(originalContext);
 
         // Take the context's controller number and fuse all inputs with the same number
@@ -2168,7 +2209,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         boolean foundMatchingDevice = false;
         boolean vibrated = false;
 
-        if (stopped) {
+        if (stopped || paused) {
             return;
         }
 
@@ -2241,7 +2282,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     public void handleRumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger) {
-        if (stopped) {
+        if (stopped || paused) {
             return;
         }
 
@@ -3056,6 +3097,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public short rightStickY = 0x0000;
         public short leftStickX = 0x0000;
         public short leftStickY = 0x0000;
+
+        void resetInputs() {
+            inputMap = 0;
+            leftTrigger = rightTrigger = 0;
+            leftStickX = leftStickY = rightStickX = rightStickY = 0;
+        }
 
         public boolean mouseEmulationActive;
         public boolean mouseEmulationXDown = false;

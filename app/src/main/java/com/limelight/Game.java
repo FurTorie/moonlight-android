@@ -109,6 +109,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ImageButton;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.preference.PreferenceManager;
@@ -875,8 +876,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 decoderRenderer.setRenderTarget(streamContainer.getSurface());
 
                 // Starten Sie die NvConnection
-                conn.start(new AndroidAudioRenderer(Game.this, prefConfig.playHostAudio),
-                        decoderRenderer, Game.this);
+                audioRenderer = new AndroidAudioRenderer(Game.this, prefConfig.playHostAudio);
+                conn.start(audioRenderer, decoderRenderer, Game.this);
+            } else if (!decoderRenderer.exitBackground(streamContainer.getSurface())) {
+                finish();
             }
         });
 
@@ -1704,7 +1707,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     protected void onDestroy() {
         super.onDestroy();
 
-        instance = null;
+        // onStop() isn't called again if the stream ends in the background
+        if (connected) {
+            displayedFailureDialog = true;
+            decoderRenderer.prepareForStop();
+            stopConnection();
+        }
+        leaveBackground();
+
+        // A newer stream may already have replaced this one
+        if (instance == this) {
+            instance = null;
+        }
         timerHandler.removeCallbacksAndMessages(null);
 
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
@@ -1759,9 +1773,97 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         super.onPause();
     }
 
+    private AndroidAudioRenderer audioRenderer;
+    private boolean inBackground;
+    private boolean resumeMicrophone;
+    private final Runnable backgroundTimeout = () -> {
+        LimeLog.info("Background time limit reached");
+        disconnect();
+    };
+
+    private boolean canStayInBackground() {
+        // The 3D renderer and external displays tie the stream to their own surface
+        return prefConfig.keepInBackground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && connected && !isFinishing() && prefConfig.renderMode == 0 && !isOnExternalDisplay();
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private void enterBackground() {
+        if (inBackground) {
+            return;
+        }
+        inBackground = true;
+        LimeLog.info("Keeping the stream connected in the background");
+
+        controllerHandler.pause();
+        resumeMicrophone = microphone.isRunning();
+        microphone.stop();
+        audioRenderer.setMuted(!prefConfig.backgroundAudio);
+
+        long limitMs = prefConfig.backgroundTimeoutMinutes * 60_000L;
+        if (limitMs > 0) {
+            timerHandler.postDelayed(backgroundTimeout, limitMs);
+        }
+        StreamKeepAliveService.start(this, pcName, limitMs);
+    }
+
+    private void leaveBackground() {
+        if (!inBackground) {
+            return;
+        }
+        inBackground = false;
+        timerHandler.removeCallbacks(backgroundTimeout);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            StreamKeepAliveService.stop();
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+
+        if (inBackground) {
+            leaveBackground();
+            if (connected) {
+                controllerHandler.resume();
+                audioRenderer.setMuted(false);
+                // Usually the surface is gone and its recreation resumes the video. If Android
+                // kept it, there won't be any callback.
+                Surface surface = streamContainer.getSurface();
+                if (surface != null && surface.isValid() && !decoderRenderer.exitBackground(surface)) {
+                    finish();
+                    return;
+                }
+                if (resumeMicrophone) {
+                    startMicrophone();
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+
+        // The background notification has no extras and simply returns here. A shortcut may
+        // however ask for another stream.
+        String host = intent.getStringExtra(EXTRA_HOST);
+        if (host != null && (!Objects.equals(intent.getStringExtra(EXTRA_PC_UUID), getIntent().getStringExtra(EXTRA_PC_UUID))
+                || !Objects.equals(intent.getStringExtra(EXTRA_APP_UUID), getIntent().getStringExtra(EXTRA_APP_UUID))
+                || intent.getIntExtra(EXTRA_APP_ID, 0) != getIntent().getIntExtra(EXTRA_APP_ID, 0))) {
+            finish();
+            startActivity(intent);
+        }
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
+
+        if (canStayInBackground() && decoderRenderer.enterBackground()) {
+            enterBackground();
+            return;
+        }
 
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
@@ -3454,6 +3556,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private static final int REQUEST_MICROPHONE = 0x4D49;
+    private static final int REQUEST_NOTIFICATIONS = 0x4E4F;
+    private static final String NOTIFICATION_REQUESTED = "NotificationRequested";
 
     private final MicrophoneStreamer microphone = new MicrophoneStreamer(() -> runOnUiThread(() -> {
         if (connected) {
@@ -3494,6 +3598,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_NOTIFICATIONS && prefConfig.enableMicrophone) {
+            startMicrophone();
+        }
         // An empty result means that the request was interrupted
         if (requestCode == REQUEST_MICROPHONE && grantResults.length > 0) {
             if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -3507,6 +3614,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            leaveBackground();
             updatePipAutoEnter();
 
             controllerHandler.stop();
@@ -3772,7 +3880,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     timerHandler.postDelayed(backgroundPing, 1000);
                 }
 
-                if (prefConfig.enableMicrophone) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && prefConfig.keepInBackground
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        && !tombstonePrefs.getBoolean(NOTIFICATION_REQUESTED, false)) {
+                    // Ask once. The microphone follows, because Android handles one request at a time.
+                    tombstonePrefs.edit().putBoolean(NOTIFICATION_REQUESTED, true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+                } else if (prefConfig.enableMicrophone) {
                     startMicrophone();
                 }
             }
@@ -3909,6 +4023,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
 
         if (attemptedConnection) {
+            if (canStayInBackground() && decoderRenderer.enterBackground()) {
+                return;
+            }
+
             // Let the decoder know immediately that the surface is gone
             decoderRenderer.prepareForStop();
 

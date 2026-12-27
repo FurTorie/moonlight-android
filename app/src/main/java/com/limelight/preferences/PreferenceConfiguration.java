@@ -87,6 +87,9 @@ public class PreferenceConfiguration {
     private static final String LOW_LATENCY_FRAME_BALANCE_PREF_STRING = "pref_low_latency_frame_balance";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
+    private static final String KEEP_IN_BACKGROUND_PREF_STRING = "checkbox_keep_in_background";
+    private static final String BACKGROUND_AUDIO_PREF_STRING = "checkbox_background_audio";
+    private static final String BACKGROUND_TIMEOUT_PREF_STRING = "list_background_timeout";
     public static final String ENABLE_MICROPHONE_PREF_STRING = "checkbox_enable_microphone";
     private static final String REDUCE_REFRESH_RATE_PREF_STRING = "checkbox_reduce_refresh_rate";
     private static final String FULL_RANGE_PREF_STRING = "checkbox_full_range";
@@ -373,6 +376,9 @@ public class PreferenceConfiguration {
     public boolean absoluteMouseMode;
     public boolean enableAudioFx;
     public boolean enableMicrophone;
+    public boolean keepInBackground;
+    public boolean backgroundAudio;
+    public int backgroundTimeoutMinutes; // 0 for no limit
     public boolean reduceRefreshRate;
     public boolean fullRange;
     public boolean gamepadMotionSensors;
@@ -1022,6 +1028,9 @@ private static int getFramePacingValue(Context context) {
         config.stickyModifierKey = prefs.getBoolean(CHECKBOX_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD, DEFAULT_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD);
         config.enableAudioFx = prefs.getBoolean(ENABLE_AUDIO_FX_PREF_STRING, DEFAULT_ENABLE_AUDIO_FX);
         config.enableMicrophone = prefs.getBoolean(ENABLE_MICROPHONE_PREF_STRING, false);
+        config.keepInBackground = prefs.getBoolean(KEEP_IN_BACKGROUND_PREF_STRING, true);
+        config.backgroundAudio = prefs.getBoolean(BACKGROUND_AUDIO_PREF_STRING, false);
+        config.backgroundTimeoutMinutes = Integer.parseInt(prefs.getString(BACKGROUND_TIMEOUT_PREF_STRING, "30"));
         config.reduceRefreshRate = prefs.getBoolean(REDUCE_REFRESH_RATE_PREF_STRING, DEFAULT_REDUCE_REFRESH_RATE);
         config.fullRange = prefs.getBoolean(FULL_RANGE_PREF_STRING, DEFAULT_FULL_RANGE);
         config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING, DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);

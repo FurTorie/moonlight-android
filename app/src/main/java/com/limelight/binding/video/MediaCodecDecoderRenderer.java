@@ -29,6 +29,7 @@ import android.util.LongSparseArray;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.SurfaceTexture;
 import android.media.MediaCodec;
 import android.os.Bundle;
 import android.media.MediaCodecInfo;
@@ -1576,6 +1577,73 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         startChoreographerThread();
     }
 
+    // While in the background, frames are received but not decoded. The codec stays alive on
+    // a placeholder surface, so returning only takes a new IDR frame.
+    private volatile boolean background;
+    private volatile boolean waitingForForegroundIdr;
+    private SurfaceTexture placeholderTexture;
+    private Surface placeholderSurface;
+
+    /**
+     * Detaches the decoder from its surface, which may be destroyed once this returns.
+     * @return false if that's impossible and streaming must stop
+     */
+    public synchronized boolean enterBackground() {
+        if (background) {
+            return true;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || videoDecoder == null || stopping) {
+            return false;
+        }
+
+        background = true;
+        try {
+            placeholderTexture = new SurfaceTexture(0);
+            placeholderSurface = new Surface(placeholderTexture);
+            videoDecoder.setOutputSurface(placeholderSurface);
+            renderTarget = placeholderSurface;
+            return true;
+        } catch (RuntimeException e) {
+            LimeLog.warning("Decoder can't leave its surface: " + e);
+            background = false;
+            releasePlaceholder();
+            return false;
+        }
+    }
+
+    /** @return false if the decoder can't use the new surface and streaming must stop */
+    public synchronized boolean exitBackground(Surface surface) {
+        if (!background) {
+            return true;
+        }
+        if (stopping) {
+            return false;
+        }
+
+        try {
+            videoDecoder.setOutputSurface(surface);
+            renderTarget = surface;
+        } catch (RuntimeException e) {
+            LimeLog.warning("Decoder can't return to the screen: " + e);
+            return false;
+        }
+        waitingForForegroundIdr = true;
+        background = false;
+        releasePlaceholder();
+        return true;
+    }
+
+    private void releasePlaceholder() {
+        if (placeholderSurface != null) {
+            placeholderSurface.release();
+            placeholderSurface = null;
+        }
+        if (placeholderTexture != null) {
+            placeholderTexture.release();
+            placeholderTexture = null;
+        }
+    }
+
     // !!! May be called even if setup()/start() fails !!!
     public void prepareForStop() {
         // Let the decoding code know to ignore codec exceptions now
@@ -1643,6 +1711,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     public void cleanup() {
         LatencyTracker.stop();
         videoDecoder.release();
+        synchronized (this) {
+            releasePlaceholder();
+        }
     }
 
     @SuppressLint("DefaultLocale")
@@ -1759,6 +1830,22 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (stopping) {
             // Don't bother if we're stopping
             return MoonBridge.DR_OK;
+        }
+
+        if (background) {
+            // Skipped on purpose, so this must not count as packet loss
+            lastFrameNumber = frameNumber;
+            return MoonBridge.DR_OK;
+        }
+        if (waitingForForegroundIdr) {
+            // The skipped frames are missing references. Also ignore the rest of a frame
+            // whose beginning was skipped.
+            if (frameType != MoonBridge.FRAME_TYPE_IDR || frameNumber == lastFrameNumber) {
+                lastFrameNumber = frameNumber;
+                return MoonBridge.DR_NEED_IDR;
+            }
+            waitingForForegroundIdr = false;
+            lastFrameNumber = frameNumber - 1;
         }
 
         if (lastFrameNumber == 0) {

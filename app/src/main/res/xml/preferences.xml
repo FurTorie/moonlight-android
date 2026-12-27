@@ -889,6 +889,28 @@
         app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="true"
+            android:key="checkbox_keep_in_background"
+            android:summary="@string/summary_keep_in_background"
+            android:title="@string/title_keep_in_background"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="30"
+            android:dependency="checkbox_keep_in_background"
+            android:entries="@array/background_timeout_names"
+            android:entryValues="@array/background_timeout_values"
+            android:key="list_background_timeout"
+            android:summary="@string/summary_background_timeout"
+            android:title="@string/title_background_timeout"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_keep_in_background"
+            android:key="checkbox_background_audio"
+            android:summary="@string/summary_background_audio"
+            android:title="@string/title_background_audio"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
             android:key="checkbox_enable_quit_dialog"
             android:summary="@string/summary_quit_dialog"
             android:title="@string/title_quit_dialog"

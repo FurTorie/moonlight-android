@@ -693,4 +693,16 @@
     <string name="summary_performance_link">Ouvre un tableau géré par la communauté, sans lien officiel avec Artemis.</string>
     <string name="title_prevent_packet_loss">Limiter les pertes de paquets</string>
     <string name="summary_prevent_packet_loss">À essayer si l’appareil perd des paquets sans raison apparente.</string>
+    <string name="title_keep_in_background">Rester connecté en arrière-plan</string>
+    <string name="summary_keep_in_background">Permet de revenir aussitôt au stream après avoir quitté l’application ou verrouillé l’écran. L’image n’est plus décodée, mais le PC continue de l’envoyer.</string>
+    <string name="title_background_timeout">Durée maximale en arrière-plan</string>
+    <string name="summary_background_timeout">Déconnecte après ce délai pour économiser la batterie et les données.</string>
+    <string name="title_background_audio">Garder le son en arrière-plan</string>
+    <string name="summary_background_audio">Sinon, le son est coupé jusqu’à ton retour.</string>
+    <string name="background_timeout_5">5 minutes</string>
+    <string name="background_timeout_30">30 minutes</string>
+    <string name="background_timeout_60">1 heure</string>
+    <string name="background_timeout_none">Sans limite</string>
+    <string name="background_stream_channel">Stream en arrière-plan</string>
+    <string name="background_stream_text">Toujours connecté. Touche pour revenir au stream.</string>
 </resources>

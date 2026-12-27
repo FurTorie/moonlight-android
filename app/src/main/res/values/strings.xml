@@ -807,4 +807,16 @@
     <string name="section_stats_summary">Latency, frame rate, logs</string>
     <string name="section_about">About</string>
     <string name="section_about_summary">Version, updates, debugging</string>
+    <string name="title_keep_in_background">Stay connected in the background</string>
+    <string name="summary_keep_in_background">Return to the stream instantly after leaving the app or locking the screen. The picture stops being decoded, but the PC keeps sending it.</string>
+    <string name="title_background_timeout">Background time limit</string>
+    <string name="summary_background_timeout">Disconnects after this time to save battery and data.</string>
+    <string name="title_background_audio">Keep playing sound in the background</string>
+    <string name="summary_background_audio">Otherwise the sound is muted until you return.</string>
+    <string name="background_timeout_5">5 minutes</string>
+    <string name="background_timeout_30">30 minutes</string>
+    <string name="background_timeout_60">1 hour</string>
+    <string name="background_timeout_none">No limit</string>
+    <string name="background_stream_channel">Stream in the background</string>
+    <string name="background_stream_text">Still connected. Tap to return to the stream.</string>
 </resources>

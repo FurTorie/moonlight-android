@@ -136,6 +136,19 @@
         <item>smoothness</item>
     </string-array>
 
+    <string-array name="background_timeout_names">
+        <item>@string/background_timeout_5</item>
+        <item>@string/background_timeout_30</item>
+        <item>@string/background_timeout_60</item>
+        <item>@string/background_timeout_none</item>
+    </string-array>
+    <string-array name="background_timeout_values" translatable="false">
+        <item>5</item>
+        <item>30</item>
+        <item>60</item>
+        <item>0</item>
+    </string-array>
+
     <string-array name="analog_scrolling_names">
         <item>@string/analogscroll_none</item>
         <item>@string/analogscroll_right</item>

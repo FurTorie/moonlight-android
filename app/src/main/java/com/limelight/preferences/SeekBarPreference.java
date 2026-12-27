@@ -69,6 +69,24 @@ public class SeekBarPreference extends Preference
         seekbarMax = maxValue - minValue;
     }
 
+    private String format(int value) {
+        String t = divisor != 1 ?
+                String.format((Locale)null, "%.1f", value / (float)divisor) :
+                String.valueOf(value);
+        return suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix);
+    }
+
+    /** The saved value, as shown in the dialog. */
+    public String getValueText() {
+        return format(shouldPersist() ? getPersistedInt(defaultValue) : currentValue);
+    }
+
+    /** Call after changing the saved value from outside. */
+    public void refresh() {
+        currentValue = getPersistedInt(defaultValue);
+        notifyChanged();
+    }
+
     protected AlertDialog getDialog() {
         if (dialog != null) {
             return dialog;
@@ -112,15 +130,7 @@ public class SeekBarPreference extends Preference
                     return;
                 }
 
-                String t;
-                if (divisor != 1) {
-                    float floatValue = roundedValue / (float)divisor;
-                    t = String.format((Locale)null, "%.1f", floatValue);
-                }
-                else {
-                    t = String.valueOf(value);
-                }
-                valueText.setText(suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix));
+                valueText.setText(format(roundedValue));
             }
 
             @Override
@@ -150,6 +160,7 @@ public class SeekBarPreference extends Preference
             if (shouldPersist()) {
                 currentValue = seekBar.getProgress() + minValue;
                 persistInt(currentValue);
+                notifyChanged();
                 callChangeListener(currentValue);
             }
 

@@ -5,9 +5,8 @@
     app:iconSpaceReserved="false">
 
     <PreferenceCategory
-        android:key="category_video_settings"
-        android:title="@string/category_video_settings"
-        app:initialExpandedChildrenCount="3"
+        android:key="group_image_quality"
+        android:title="@string/group_image_quality"
         app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="1280x720"
@@ -49,63 +48,38 @@
             seekbar:keyStep="1000"
             seekbar:min="0"
             seekbar:step="500" />
-
         <ListPreference
-            android:defaultValue="latency"
-            android:entries="@array/video_frame_pacing_names"
-            android:entryValues="@array/video_frame_pacing_values"
-            android:key="frame_pacing"
-            android:summary="@string/summary_frame_pacing"
-            android:title="@string/title_frame_pacing"
+            android:defaultValue="auto"
+            android:entries="@array/video_format_names"
+            android:entryValues="@array/video_format_values"
+            android:key="video_format"
+            android:summary="@string/summary_video_format"
+            android:title="@string/title_video_format"
             app:iconSpaceReserved="false" />
-    <CheckBoxPreference
-        android:defaultValue="false"
-        android:key="pref_low_latency_frame_balance"
-        android:title="@string/title_low_latency_frame_balance"
-        android:summary="@string/summary_low_latency_frame_balance"
-        app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_hdr"
+            android:summary="@string/summary_enable_hdr"
+            android:title="@string/title_enable_hdr"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_full_range"
+            android:summary="@string/summary_full_range"
+            android:title="@string/title_full_range"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_ultra_low_latency"
-            android:summary="@string/summary_checkbox_ultra_low_latency"
-            android:title="@string/title_checkbox_ultra_low_latency"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_forceTightThresholds"
-            android:summary="@string/summary_checkbox_forceTightThresholds"
-            android:title="@string/title_checkbox_forceTightThresholds"
-            app:iconSpaceReserved="false" />
+    <PreferenceCategory
+        android:key="group_image_display"
+        android:title="@string/group_image_display"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_use_virtual_display"
             android:summary="@string/summary_checkbox_use_virtual_display"
             android:title="@string/title_checkbox_use_virtual_display"
             app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_auto_orientation"
-            android:summary="@string/summary_auto_orientation"
-            android:title="@string/title_auto_orientation"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:dependency="checkbox_auto_orientation"
-            android:key="checkbox_auto_invert_video_resolution"
-            android:summary="@string/summary_checkbox_auto_invert_video_resolution"
-            android:title="@string/title_checkbox_auto_invert_video_resolution"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_view_top_center"
-            android:summary="@string/summary_top_center_display"
-            android:title="@string/title_top_center_display"
-            app:iconSpaceReserved="false" />
-
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="100"
             android:dialogMessage=""
@@ -119,7 +93,6 @@
             seekbar:keyStep="0"
             seekbar:min="20"
             seekbar:step="1" />
-
         <ListPreference
             android:defaultValue="fit"
             android:entries="@array/video_scale_mode_names"
@@ -128,7 +101,31 @@
             android:summary="@string/summary_video_scale_mode"
             android:title="@string/title_video_scale_mode"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_view_top_center"
+            android:summary="@string/summary_top_center_display"
+            android:title="@string/title_top_center_display"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_auto_orientation"
+            android:summary="@string/summary_auto_orientation"
+            android:title="@string/title_auto_orientation"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="checkbox_auto_orientation"
+            android:key="checkbox_auto_invert_video_resolution"
+            android:summary="@string/summary_checkbox_auto_invert_video_resolution"
+            android:title="@string/title_checkbox_auto_invert_video_resolution"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="group_image_custom"
+        android:title="@string/group_image_custom"
+        app:iconSpaceReserved="false">
         <EditTextPreference
             android:defaultValue="1920x1080"
             android:dialogTitle="@string/dialog_custom_resolution"
@@ -137,7 +134,14 @@
             android:summary="@string/summary_custom_resolution"
             android:title="@string/title_custom_resolution"
             app:iconSpaceReserved="false" />
-
+        <EditTextPreference
+            android:key="custom_refresh_rate"
+            android:defaultValue="59.94"
+            android:dialogMessage="@string/dialog_custom_refresh_rate"
+            android:dialogTitle="@string/title_custom_refresh_rate"
+            android:summary="@string/summary_custom_refresh_rate"
+            android:title="@string/title_custom_refresh_rate"
+            app:iconSpaceReserved="false" />
         <EditTextPreference
             android:key="edit_diy_bitrate"
             android:defaultValue="20"
@@ -147,21 +151,17 @@
             android:summary="@string/summary_manual_enter_bitrate"
             android:title="@string/title_manual_enter_bitrate"
             app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
-        <EditTextPreference
-            android:key="custom_refresh_rate"
-            android:defaultValue="59.94"
-            android:dialogMessage="@string/dialog_custom_refresh_rate"
-            android:dialogTitle="@string/title_custom_refresh_rate"
-            android:summary="@string/summary_custom_refresh_rate"
-            android:title="@string/title_custom_refresh_rate"
-            app:iconSpaceReserved="false" />
-
+    <PreferenceCategory
+        android:key="group_image_external"
+        android:title="@string/group_image_external"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
-            android:key="checkbox_enforce_display_mode"
-            android:summary="@string/summary_checkbox_enforce_display_mode"
-            android:title="@string/title_checkbox_enforce_display_mode"
+            android:key="checkbox_enable_fullexdisplay"
+            android:summary="@string/summary_fullexdisplay_mode"
+            android:title="@string/title_fullexdisplay_mode"
             app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="0"
@@ -204,23 +204,73 @@
             seekbar:min="-0"
             seekbar:step="1"
             app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_hdr"
-            android:summary="@string/summary_enable_hdr"
-            android:title="@string/title_enable_hdr"
-            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="group_smooth_pacing"
+        android:title="@string/group_smooth_pacing"
+        app:iconSpaceReserved="false">
+        <ListPreference
+            android:defaultValue="latency"
+            android:entries="@array/video_frame_pacing_names"
+            android:entryValues="@array/video_frame_pacing_values"
+            android:key="frame_pacing"
+            android:summary="@string/summary_frame_pacing"
+            android:title="@string/title_frame_pacing"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
-            android:key="checkbox_enable_fullexdisplay"
-            android:summary="@string/summary_fullexdisplay_mode"
-            android:title="@string/title_fullexdisplay_mode"
+            android:key="checkbox_unlock_fps"
+            android:summary="@string/summary_unlock_fps"
+            android:title="@string/title_unlock_fps"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_reduce_refresh_rate"
+            android:summary="@string/summary_checkbox_reduce_refresh_rate"
+            android:title="@string/title_checkbox_reduce_refresh_rate"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enforce_display_mode"
+            android:summary="@string/summary_checkbox_enforce_display_mode"
+            android:title="@string/title_checkbox_enforce_display_mode"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_prevent_packet_loss"
+            android:summary="@string/summary_prevent_packet_loss"
+            android:title="@string/title_prevent_packet_loss"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/category_audio_settings"
+        android:key="group_smooth_latency"
+        android:title="@string/group_smooth_latency"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_ultra_low_latency"
+            android:summary="@string/summary_checkbox_ultra_low_latency"
+            android:title="@string/title_checkbox_ultra_low_latency"
+            app:iconSpaceReserved="false" />
+    <CheckBoxPreference
+        android:defaultValue="false"
+        android:key="pref_low_latency_frame_balance"
+        android:title="@string/title_low_latency_frame_balance"
+        android:summary="@string/summary_low_latency_frame_balance"
+        app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_forceTightThresholds"
+            android:summary="@string/summary_checkbox_forceTightThresholds"
+            android:title="@string/title_checkbox_forceTightThresholds"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_audio_output"
+        android:title="@string/group_audio_output"
         app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="2"
@@ -232,10 +282,22 @@
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
+            android:key="checkbox_host_audio"
+            android:summary="@string/summary_checkbox_host_audio"
+            android:title="@string/title_checkbox_host_audio"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:key="checkbox_enable_audiofx"
             android:summary="@string/summary_checkbox_enable_audiofx"
             android:title="@string/title_checkbox_enable_audiofx"
             app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_audio_microphone"
+        android:title="@string/group_audio_microphone"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_enable_microphone"
@@ -245,10 +307,15 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="category_gamepad_settings"
-        android:title="@string/category_gamepad_settings"
-        app:initialExpandedChildrenCount="1"
+        android:key="group_gamepad_general"
+        android:title="@string/group_gamepad_general"
         app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_multi_controller"
+            android:summary="@string/summary_checkbox_multi_controller"
+            android:title="@string/title_checkbox_multi_controller"
+            app:iconSpaceReserved="false" />
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="5"
             android:key="seekbar_deadzone"
@@ -259,75 +326,10 @@
             app:iconSpaceReserved="false"
             seekbar:min="-20" />
         <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_multi_controller"
-            android:summary="@string/summary_checkbox_multi_controller"
-            android:title="@string/title_checkbox_multi_controller"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_usb_driver"
-            android:summary="@string/summary_checkbox_xb1_driver"
-            android:title="@string/title_checkbox_xb1_driver"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:dependency="checkbox_usb_driver"
-            android:key="checkbox_usb_bind_all"
-            android:summary="@string/summary_checkbox_usb_bind_all"
-            android:title="@string/title_checkbox_usb_bind_all"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_mouse_emulation"
-            android:summary="@string/summary_checkbox_mouse_emulation"
-            android:title="@string/title_checkbox_mouse_emulation"
-            app:iconSpaceReserved="false" />
-        <ListPreference
-            android:defaultValue="right"
-            android:dependency="checkbox_mouse_emulation"
-            android:entries="@array/analog_scrolling_names"
-            android:entryValues="@array/analog_scrolling_values"
-            android:key="analog_scrolling"
-            android:summary="@string/summary_analog_scrolling"
-            android:title="@string/title_analog_scrolling"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_flip_face_buttons"
             android:summary="@string/summary_checkbox_flip_face_buttons"
             android:title="@string/title_checkbox_flip_face_buttons"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_gamepad_touchpad_as_mouse"
-            android:summary="@string/summary_checkbox_gamepad_touchpad_as_mouse"
-            android:title="@string/title_checkbox_gamepad_touchpad_as_mouse"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_gamepad_motion_sensors"
-            android:summary="@string/summary_checkbox_gamepad_motion_sensors"
-            android:title="@string/title_checkbox_gamepad_motion_sensors"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_gamepad_motion_fallback"
-            android:summary="@string/summary_checkbox_gamepad_motion_fallback"
-            android:title="@string/title_checkbox_gamepad_motion_fallback"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_force_device_motion"
-            android:summary="@string/summary_checkbox_force_device_motion"
-            android:title="@string/title_checkbox_force_device_motion"
-            android:dependency="checkbox_gamepad_motion_fallback"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_joyconfix"
-            android:summary="@string/summary_joyconfix"
-            android:title="@string/title_joyconfix"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="true"
@@ -335,6 +337,12 @@
             android:summary="@string/summary_checkbox_gamepad_enable_battery_report"
             android:title="@string/title_checkbox_gamepad_enable_battery_report"
             app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_gamepad_rumble"
+        android:title="@string/group_gamepad_rumble"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="checkbox_enable_rumble"
@@ -367,9 +375,85 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="category_input_settings"
-        android:title="@string/category_input_settings"
-        app:initialExpandedChildrenCount="1"
+        android:key="group_gamepad_motion"
+        android:title="@string/group_gamepad_motion"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_gamepad_motion_sensors"
+            android:summary="@string/summary_checkbox_gamepad_motion_sensors"
+            android:title="@string/title_checkbox_gamepad_motion_sensors"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_gamepad_motion_fallback"
+            android:summary="@string/summary_checkbox_gamepad_motion_fallback"
+            android:title="@string/title_checkbox_gamepad_motion_fallback"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_force_device_motion"
+            android:summary="@string/summary_checkbox_force_device_motion"
+            android:title="@string/title_checkbox_force_device_motion"
+            android:dependency="checkbox_gamepad_motion_fallback"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_gamepad_mouse"
+        android:title="@string/group_gamepad_mouse"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_mouse_emulation"
+            android:summary="@string/summary_checkbox_mouse_emulation"
+            android:title="@string/title_checkbox_mouse_emulation"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="right"
+            android:dependency="checkbox_mouse_emulation"
+            android:entries="@array/analog_scrolling_names"
+            android:entryValues="@array/analog_scrolling_values"
+            android:key="analog_scrolling"
+            android:summary="@string/summary_analog_scrolling"
+            android:title="@string/title_analog_scrolling"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_gamepad_touchpad_as_mouse"
+            android:summary="@string/summary_checkbox_gamepad_touchpad_as_mouse"
+            android:title="@string/title_checkbox_gamepad_touchpad_as_mouse"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_gamepad_compat"
+        android:title="@string/group_gamepad_compat"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_usb_driver"
+            android:summary="@string/summary_checkbox_xb1_driver"
+            android:title="@string/title_checkbox_xb1_driver"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_usb_driver"
+            android:key="checkbox_usb_bind_all"
+            android:summary="@string/summary_checkbox_usb_bind_all"
+            android:title="@string/title_checkbox_usb_bind_all"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_joyconfix"
+            android:summary="@string/summary_joyconfix"
+            android:title="@string/title_joyconfix"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_touch_screen"
+        android:title="@string/group_touch_screen"
         app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="0"
@@ -379,34 +463,97 @@
             android:summary="@string/summary_touchscreen_mode"
             android:title="@string/title_touchscreen_mode"
             app:iconSpaceReserved="false" />
-        
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_remember_mouse_mode"
             android:summary="@string/summary_checkbox_remember_mouse_mode"
             android:title="@string/title_checkbox_remember_mouse_mode"
-            android:dependency="checkbox_mouse_emulation"
             app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_mouse_local_cursor"
-            android:summary="@string/summary_checkbox_mouse_local_cursor"
-            android:title="@string/title_checkbox_mouse_local_cursor"
-            app:iconSpaceReserved="false" />
-
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_multi_touch_gestures"
             android:summary="@string/summary_checkbox_multi_touch_gestures"
             android:title="@string/title_checkbox_multi_touch_gestures"
             app:iconSpaceReserved="false" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:key="seekbar_touchpad_sensitivity_opacity"
+            android:max="300"
+            android:summary="@string/summary_touchpad_sensitivity_x"
+            android:text="%"
+            android:title="@string/title_touchpad_sensitivity_x"
+            app:iconSpaceReserved="false"
+            seekbar:min="10"
+            seekbar:step="10" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:key="seekbar_touchpad_sensitivity_y_opacity"
+            android:max="300"
+            android:summary="@string/summary_touchpad_sensitivity_y"
+            android:text="%"
+            android:title="@string/title_touchpad_sensitivity_y"
+            app:iconSpaceReserved="false"
+            seekbar:min="10"
+            seekbar:step="10" />
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="group_touch_sensitivity"
+        android:title="@string/group_touch_sensitivity"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
-            android:key="checkbox_mouse_nav_buttons"
-            android:summary="@string/summary_checkbox_mouse_nav_buttons"
-            android:title="@string/title_checkbox_mouse_nav_buttons"
+            android:key="checkbox_enable_touch_sensitivity"
+            android:summary="@string/summary_touch_sensitivity"
+            android:title="@string/title_touch_sensitivity"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_enable_touch_sensitivity"
+            android:key="checkbox_enable_global_touch_sensitivity"
+            android:summary="@string/summary_global_touch_sensitivity"
+            android:title="@string/title_global_touch_sensitivity"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="checkbox_enable_touch_sensitivity"
+            android:key="checkbox_enable_touch_sensitivity_rotation_auto"
+            android:summary="@string/summary_auto_touch_sensitivity"
+            android:title="@string/title_auto_touch_sensitivity"
+            app:iconSpaceReserved="false" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:dependency="checkbox_enable_touch_sensitivity"
+            android:key="seekbar_touch_sensitivity_opacity_x"
+            android:max="300"
+            android:summary="@string/summary_touch_sensitivity_x"
+            android:text="%"
+            android:title="@string/title_touch_sensitivity_x"
+            app:iconSpaceReserved="false"
+            seekbar:min="10"
+            seekbar:step="10" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:dependency="checkbox_enable_touch_sensitivity"
+            android:key="seekbar_touch_sensitivity_opacity_y"
+            android:max="300"
+            android:summary="@string/summary_touch_sensitivity_y"
+            android:text="%"
+            android:title="@string/title_touch_sensitivity_y"
+            app:iconSpaceReserved="false"
+            seekbar:min="10"
+            seekbar:step="10" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_touch_mouse"
+        android:title="@string/group_touch_mouse"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_mouse_local_cursor"
+            android:summary="@string/summary_checkbox_mouse_local_cursor"
+            android:title="@string/title_checkbox_mouse_local_cursor"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
@@ -414,6 +561,18 @@
             android:summary="@string/summary_checkbox_absolute_mouse_mode"
             android:title="@string/title_checkbox_absolute_mouse_mode"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_mouse_nav_buttons"
+            android:summary="@string/summary_checkbox_mouse_nav_buttons"
+            android:title="@string/title_checkbox_mouse_nav_buttons"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_touch_trackpad"
+        android:title="@string/group_touch_trackpad"
+        app:iconSpaceReserved="false">
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="100"
             android:key="seekbar_trackpad_sensitivity_x"
@@ -436,6 +595,12 @@
             seekbar:step="10" />
         <CheckBoxPreference
             android:defaultValue="false"
+            android:key="checkbox_trackpad_swap_axis"
+            android:summary="@string/summary_trackpad_swap_axis"
+            android:title="@string/title_trackpad_swap_axis"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:key="checkbox_trackpad_drag_drop_vibration"
             android:summary="@string/summary_trackpad_drag_drop_vibration"
             android:title="@string/title_trackpad_drag_drop_vibration"
@@ -450,12 +615,12 @@
             android:summary="@string/summary_trackpad_drag_drop_threshold"
             android:title="@string/title_trackpad_drag_drop_threshold"
             app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_trackpad_swap_axis"
-            android:summary="@string/summary_trackpad_swap_axis"
-            android:title="@string/title_trackpad_swap_axis"
-            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_keyboard_physical"
+        android:title="@string/group_keyboard_physical"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="checkbox_force_qwerty"
@@ -464,15 +629,15 @@
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
-            android:key="checkbox_back_as_meta"
-            android:summary="@string/summary_back_as_meta"
-            android:title="@string/title_checkbox_back_as_meta"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
             android:key="checkbox_right_alt_as_meta"
             android:summary="@string/summary_right_alt_as_meta"
             android:title="@string/title_checkbox_right_alt_as_meta"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_back_as_meta"
+            android:summary="@string/summary_back_as_meta"
+            android:title="@string/title_checkbox_back_as_meta"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
@@ -486,84 +651,22 @@
             android:summary="@string/summary_ignore_synth_events"
             android:title="@string/title_checkbox_ignore_synth_events"
             app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_keyboard_screen"
+        android:title="@string/group_keyboard_screen"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_enable_commit_text"
             android:summary="@string/summary_enable_commit_text"
             android:title="@string/title_enable_commit_text"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/category_host_settings"
-        app:iconSpaceReserved="false">
         <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_enable_sops"
-            android:summary="@string/summary_checkbox_enable_sops"
-            android:title="@string/title_checkbox_enable_sops"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_host_audio"
-            android:summary="@string/summary_checkbox_host_audio"
-            android:title="@string/title_checkbox_host_audio"
-            app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/category_general_settings"
-        app:initialExpandedChildrenCount="1"
-        app:iconSpaceReserved="false">
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_smart_clipboard_sync"
-            android:summary="@string/summary_smart_clipboard_sync"
-            android:title="@string/title_smart_clipboard_sync"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_smart_clipboard_sync_toast"
-            android:summary="@string/summary_smart_clipboard_sync_toast"
-            android:title="@string/title_smart_clipboard_sync_toast"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_hide_clipboard_content"
-            android:summary="@string/summary_hide_clipboard_content"
-            android:title="@string/title_hide_clipboard_content"
-            app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="category_ui_settings"
-        android:title="@string/category_ui_settings"
-        app:initialExpandedChildrenCount="3"
-        app:iconSpaceReserved="false">
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_resume_without_confirm"
-            android:summary="@string/summary_checkbox_resume_without_confirm"
-            android:title="@string/title_checkbox_resume_without_confirm"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="checkbox_enable_quit_dialog"
-            android:summary="@string/summary_quit_dialog"
-            android:title="@string/title_quit_dialog"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:dependency="checkbox_enable_quit_dialog"
-            android:defaultValue="false"
-            android:key="checkbox_enable_floating_button"
-            android:summary="@string/summary_floating_button"
-            android:title="@string/title_floating_button"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:key="checkbox_full_screen"
-            android:title="@string/title_checkbox_full_screen"
-            android:summary="@string/summary_checkbox_full_screen"
+            android:key="checkbox_enable_sticky_modifier_key_virtual_keyboard"
+            android:title="@string/title_checkbox_enable_sticky_modifier_key_virtual_keyboard"
+            android:summary="@string/summary_checkbox_enable_sticky_modifier_key_virtual_keyboard"
             android:defaultValue="true"
             app:iconSpaceReserved="false" />
         <com.limelight.preferences.SeekBarPreference
@@ -576,6 +679,14 @@
             app:iconSpaceReserved="false"
             seekbar:min="0"
             seekbar:step="1" />
+        <ListPreference
+            android:defaultValue="center"
+            android:entries="@array/onscreen_keyboard_align_modes"
+            android:entryValues="@array/onscreen_keyboard_align_values"
+            android:key="list_onscreen_keyboard_align_mode"
+            android:summary="@string/summary_onscreen_keyboard_align_mode"
+            android:title="@string/title_onscreen_keyboard_align_mode"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="onscreen_keyboard_autofit"
@@ -604,63 +715,34 @@
             android:title="@string/title_onscreen_keyboard_width"
             app:iconSpaceReserved="false"
             seekbar:step="10" />
-        <ListPreference
-            android:defaultValue="center"
-            android:entries="@array/onscreen_keyboard_align_modes"
-            android:entryValues="@array/onscreen_keyboard_align_values"
-            android:key="list_onscreen_keyboard_align_mode"
-            android:summary="@string/summary_onscreen_keyboard_align_mode"
-            android:title="@string/title_onscreen_keyboard_align_mode"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:key="checkbox_enable_sticky_modifier_key_virtual_keyboard"
-            android:title="@string/title_checkbox_enable_sticky_modifier_key_virtual_keyboard"
-            android:summary="@string/summary_checkbox_enable_sticky_modifier_key_virtual_keyboard"
-            android:defaultValue="true"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_disable_warnings"
-            android:summary="@string/summary_checkbox_disable_warnings"
-            android:title="@string/title_checkbox_disable_warnings"
-            app:iconSpaceReserved="false" />
-			
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_show_overlay_zoom_toggle_button"
-            android:summary="@string/summary_show_overlay_zoom_toggle_button"
-            android:title="@string/title_show_overlay_zoom_toggle_button"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_remember_zoom_pan"
-            android:summary="@string/summary_checkbox_remember_zoom_pan"
-            android:title="@string/title_checkbox_remember_zoom_pan"
-            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="group_keyboard_custom"
+        android:title="@string/group_keyboard_custom"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:key="import_special_button_file"
+            android:summary="@string/summary_import_special_button"
+            android:title="@string/title_import_special_button"
+            app:iconSpaceReserved="false" />
+        <com.limelight.preferences.WebLauncherPreference
+            url="https://github.com/ClassicOldSong/moonlight-android/wiki/Custom-Special-Keys"
+            android:key="option_help_custom_keys"
+            android:summary="@string/summary_special_key_help"
+            android:title="@string/title_special_key_help"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
-            android:key="checkbox_enable_post_stream_toast"
-            android:summary="@string/summary_enable_post_stream_toast"
-            android:title="@string/title_enable_post_stream_toast"
-            app:iconSpaceReserved="false" />
-        <com.limelight.preferences.SmallIconCheckboxPreference
-            android:key="checkbox_small_icon_mode"
-            android:summary="@string/summary_checkbox_small_icon_mode"
-            android:title="@string/title_checkbox_small_icon_mode"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_pip"
-            android:summary="@string/summary_checkbox_enable_pip"
-            android:title="@string/title_checkbox_enable_pip"
+            android:key="checkbox_enable_clear_default_special_button"
+            android:summary="@string/summary_clear_default_special_button"
+            android:title="@string/title_clear_default_special_button"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
         android:key="category_onscreen_controls"
-        android:title="@string/category_on_screen_controls_settings"
-        app:initialExpandedChildrenCount="1"
+        android:title="@string/group_controls_gamepad"
         app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
@@ -675,13 +757,18 @@
             android:summary="@string/summary_hide_osc_when_has_gamepad"
             android:title="@string/title_hide_osc_when_has_gamepad"
             app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="90"
             android:dependency="checkbox_show_onscreen_controls"
-            android:key="checkbox_onscreen_style_official"
-            android:summary="@string/summary_checkbox_onscreen_style_official"
-            android:title="@string/title_checkbox_onscreen_style_official"
-            app:iconSpaceReserved="false" />
+            android:dialogMessage="@string/summary_osc_opacity"
+            android:key="seekbar_osc_opacity"
+            android:max="100"
+            android:summary="@string/summary_osc_opacity"
+            android:text="@string/suffix_osc_opacity"
+            android:title="@string/dialog_title_osc_opacity"
+            app:iconSpaceReserved="false"
+            seekbar:min="0"
+            seekbar:step="1" />
         <CheckBoxPreference
             android:defaultValue="true"
             android:dependency="checkbox_show_onscreen_controls"
@@ -705,18 +792,13 @@
             android:summary="@string/summary_show_guide_button"
             android:title="@string/title_show_guide_button"
             app:iconSpaceReserved="false" />
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="90"
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:dependency="checkbox_show_onscreen_controls"
-            android:dialogMessage="@string/summary_osc_opacity"
-            android:key="seekbar_osc_opacity"
-            android:max="100"
-            android:summary="@string/summary_osc_opacity"
-            android:text="@string/suffix_osc_opacity"
-            android:title="@string/dialog_title_osc_opacity"
-            app:iconSpaceReserved="false"
-            seekbar:min="0"
-            seekbar:step="1" />
+            android:key="checkbox_onscreen_style_official"
+            android:summary="@string/summary_checkbox_onscreen_style_official"
+            android:title="@string/title_checkbox_onscreen_style_official"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="checkbox_show_onscreen_controls"
@@ -749,31 +831,14 @@
 
     <PreferenceCategory
         android:key="category_special_key_layout"
-        android:title="@string/title_special_key_layout"
-        app:initialExpandedChildrenCount="1"
+        android:title="@string/group_controls_keys"
         app:iconSpaceReserved="false">
-
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_enable_keyboard"
             android:summary="@string/summary_show_virtual_key"
             android:title="@string/title_show_virtual_key"
             app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_clear_default_special_button"
-            android:summary="@string/summary_clear_default_special_button"
-            android:title="@string/title_clear_default_special_button"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_vibrate_keyboard"
-            android:summary="@string/summary_vibrate_keyboard"
-            android:title="@string/title_checkbox_vibrate_osc"
-            app:iconSpaceReserved="false" />
-
         <ListPreference
             android:defaultValue="OSC_Keyboard"
             android:dependency="checkbox_enable_keyboard"
@@ -783,7 +848,12 @@
             android:summary="@string/summary_default_layout_scheme"
             android:title="@string/title_default_layout_scheme"
             app:iconSpaceReserved="false" />
-
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_vibrate_keyboard"
+            android:summary="@string/summary_vibrate_keyboard"
+            android:title="@string/title_checkbox_vibrate_osc"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="checkbox_enable_keyboard"
@@ -791,7 +861,16 @@
             android:summary="@string/summary_square_buttons"
             android:title="@string/title_square_buttons"
             app:iconSpaceReserved="false" />
-
+        <Preference
+            android:key="import_keyboard_file"
+            android:summary="@string/summary_import_keyboard_layout"
+            android:title="@string/title_import_keyboard_layout"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="export_keyboard_file"
+            android:summary="@string/summary_export_keyboard_layout"
+            android:title="@string/title_export_keyboard_layout"
+            app:iconSpaceReserved="false" />
         <com.limelight.preferences.ConfirmDeleteKeyboardPreference
             android:dependency="checkbox_enable_keyboard"
             android:dialogMessage="@string/dialog_text_reset_osc"
@@ -802,102 +881,115 @@
             android:summary="@string/summary_reset_keyboard_layout"
             android:title="@string/title_reset_keyboard_layout"
             app:iconSpaceReserved="false" />
-
-        <Preference
-            android:key="import_keyboard_file"
-            android:summary="@string/summary_import_keyboard_layout"
-            android:title="@string/title_import_keyboard_layout"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            android:key="export_keyboard_file"
-            android:summary="@string/summary_export_keyboard_layout"
-            android:title="@string/title_export_keyboard_layout"
-            app:iconSpaceReserved="false" />
-
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="category_virtual_trackpad_settings"
-        android:title="@string/title_virtual_trackpad_settings"
-        app:initialExpandedChildrenCount="1"
+        android:key="group_app_stream"
+        android:title="@string/group_app_stream"
         app:iconSpaceReserved="false">
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_touch_sensitivity"
-            android:summary="@string/summary_touch_sensitivity"
-            android:title="@string/title_touch_sensitivity"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:dependency="checkbox_enable_touch_sensitivity"
-            android:key="checkbox_enable_global_touch_sensitivity"
-            android:summary="@string/summary_global_touch_sensitivity"
-            android:title="@string/title_global_touch_sensitivity"
-            app:iconSpaceReserved="false" />
-
         <CheckBoxPreference
             android:defaultValue="true"
-            android:dependency="checkbox_enable_touch_sensitivity"
-            android:key="checkbox_enable_touch_sensitivity_rotation_auto"
-            android:summary="@string/summary_auto_touch_sensitivity"
-            android:title="@string/title_auto_touch_sensitivity"
+            android:key="checkbox_enable_quit_dialog"
+            android:summary="@string/summary_quit_dialog"
+            android:title="@string/title_quit_dialog"
             app:iconSpaceReserved="false" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:dependency="checkbox_enable_touch_sensitivity"
-            android:key="seekbar_touch_sensitivity_opacity_x"
-            android:max="300"
-            android:summary="@string/summary_touch_sensitivity_x"
-            android:text="%"
-            android:title="@string/title_touch_sensitivity_x"
-            app:iconSpaceReserved="false"
-            seekbar:min="10"
-            seekbar:step="10" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:dependency="checkbox_enable_touch_sensitivity"
-            android:key="seekbar_touch_sensitivity_opacity_y"
-            android:max="300"
-            android:summary="@string/summary_touch_sensitivity_y"
-            android:text="%"
-            android:title="@string/title_touch_sensitivity_y"
-            app:iconSpaceReserved="false"
-            seekbar:min="10"
-            seekbar:step="10" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:key="seekbar_touchpad_sensitivity_opacity"
-            android:max="300"
-            android:summary="@string/summary_touchpad_sensitivity_x"
-            android:text="%"
-            android:title="@string/title_touchpad_sensitivity_x"
-            app:iconSpaceReserved="false"
-            seekbar:min="10"
-            seekbar:step="10" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:key="seekbar_touchpad_sensitivity_y_opacity"
-            android:max="300"
-            android:summary="@string/summary_touchpad_sensitivity_y"
-            android:text="%"
-            android:title="@string/title_touchpad_sensitivity_y"
-            app:iconSpaceReserved="false"
-            seekbar:min="10"
-            seekbar:step="10" />
-
+        <CheckBoxPreference
+            android:dependency="checkbox_enable_quit_dialog"
+            android:defaultValue="false"
+            android:key="checkbox_enable_floating_button"
+            android:summary="@string/summary_floating_button"
+            android:title="@string/title_floating_button"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_show_overlay_zoom_toggle_button"
+            android:summary="@string/summary_show_overlay_zoom_toggle_button"
+            android:title="@string/title_show_overlay_zoom_toggle_button"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_remember_zoom_pan"
+            android:summary="@string/summary_checkbox_remember_zoom_pan"
+            android:title="@string/title_checkbox_remember_zoom_pan"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_pip"
+            android:summary="@string/summary_checkbox_enable_pip"
+            android:title="@string/title_checkbox_enable_pip"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:key="checkbox_full_screen"
+            android:title="@string/title_checkbox_full_screen"
+            android:summary="@string/summary_checkbox_full_screen"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="category_perf_monitor_settings"
-        android:title="@string/category_perf_monitor_settings"
-        app:initialExpandedChildrenCount="1"
+        android:key="group_app_general"
+        android:title="@string/group_app_general"
+        app:iconSpaceReserved="false">
+        <com.limelight.preferences.LanguagePreference
+            android:defaultValue="default"
+            android:entries="@array/language_names"
+            android:entryValues="@array/language_values"
+            android:icon="@drawable/ic_language"
+            android:key="list_languages"
+            android:summary="@string/summary_language_list"
+            android:title="@string/title_language_list" />
+        <com.limelight.preferences.SmallIconCheckboxPreference
+            android:key="checkbox_small_icon_mode"
+            android:summary="@string/summary_checkbox_small_icon_mode"
+            android:title="@string/title_checkbox_small_icon_mode"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_resume_without_confirm"
+            android:summary="@string/summary_checkbox_resume_without_confirm"
+            android:title="@string/title_checkbox_resume_without_confirm"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_enable_sops"
+            android:summary="@string/summary_checkbox_enable_sops"
+            android:title="@string/title_checkbox_enable_sops"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_disable_warnings"
+            android:summary="@string/summary_checkbox_disable_warnings"
+            android:title="@string/title_checkbox_disable_warnings"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_app_clipboard"
+        android:title="@string/group_app_clipboard"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_smart_clipboard_sync"
+            android:summary="@string/summary_smart_clipboard_sync"
+            android:title="@string/title_smart_clipboard_sync"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_smart_clipboard_sync_toast"
+            android:summary="@string/summary_smart_clipboard_sync_toast"
+            android:title="@string/title_smart_clipboard_sync_toast"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_hide_clipboard_content"
+            android:summary="@string/summary_hide_clipboard_content"
+            android:title="@string/title_hide_clipboard_content"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="group_stats_overlay"
+        android:title="@string/group_stats_overlay"
         app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
@@ -926,7 +1018,18 @@
             android:summary="@string/summary_checkbox_enable_perf_overlay_bottom"
             android:title="@string/title_checkbox_enable_perf_overlay_bottom"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_post_stream_toast"
+            android:summary="@string/summary_enable_post_stream_toast"
+            android:title="@string/title_enable_post_stream_toast"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="group_stats_logs"
+        android:title="@string/group_stats_logs"
+        app:iconSpaceReserved="false">
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="checkbox_enable_perf_overlay"
@@ -949,90 +1052,25 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="category_advanced_settings"
-        android:title="@string/category_advanced_settings"
-        app:initialExpandedChildrenCount="1"
+        android:key="group_about_help"
+        android:title="@string/group_about_help"
         app:iconSpaceReserved="false">
-        <ListPreference
-            android:defaultValue="auto"
-            android:entries="@array/video_format_names"
-            android:entryValues="@array/video_format_values"
-            android:key="video_format"
-            android:summary="@string/summary_video_format"
-            android:title="@string/title_video_format"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_unlock_fps"
-            android:summary="@string/summary_unlock_fps"
-            android:title="@string/title_unlock_fps"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_reduce_refresh_rate"
-            android:summary="@string/summary_checkbox_reduce_refresh_rate"
-            android:title="@string/title_checkbox_reduce_refresh_rate"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_full_range"
-            android:summary="@string/summary_full_range"
-            android:title="@string/title_full_range"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_prevent_packet_loss"
-            android:summary="@string/summary_prevent_packet_loss"
-            android:title="@string/title_prevent_packet_loss"
-            app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="category_settings_misc"
-        android:title="@string/title_settings_misc"
-        app:initialExpandedChildrenCount="1"
-        app:iconSpaceReserved="false">
-
-        <com.limelight.preferences.LanguagePreference
-            android:defaultValue="default"
-            android:entries="@array/language_names"
-            android:entryValues="@array/language_values"
-            android:icon="@drawable/ic_language"
-            android:key="list_languages"
-            android:summary="@string/summary_language_list"
-            android:title="@string/title_language_list" />
-
-        <Preference
-            android:key="import_special_button_file"
-            android:summary="@string/summary_import_special_button"
-            android:title="@string/title_import_special_button"
-            app:iconSpaceReserved="false" />
-
-        <com.limelight.preferences.WebLauncherPreference
-            url="https://github.com/ClassicOldSong/moonlight-android/wiki/Custom-Special-Keys"
-            android:key="option_help_custom_keys"
-            android:summary="@string/summary_special_key_help"
-            android:title="@string/title_special_key_help"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            android:key="pref_debug_info"
-            android:summary="@string/summary_debug_info"
-            android:title="@string/title_debug_info"
-            app:iconSpaceReserved="false" />
-
         <com.limelight.preferences.WebLauncherPreference
             url="https://github.com/ClassicOldSong/moonlight-android/releases"
             android:key="option_software_release"
             android:summary="@string/summary_software_update"
             android:title="@string/title_software_update"
             app:iconSpaceReserved="false" />
-
         <com.limelight.preferences.WebLauncherPreference
             url="@string/obtainium_app_url"
             android:key="option_follow_update"
             android:summary="@string/summary_follow_update"
             android:title="@string/title_follow_update"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="pref_debug_info"
+            android:summary="@string/summary_debug_info"
+            android:title="@string/title_debug_info"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -70,6 +70,11 @@ Java_com_limelight_nvstream_jni_MoonBridge_sendMicrophoneFrame(JNIEnv *env, jcla
 }
 
 JNIEXPORT jint JNICALL
+Java_com_limelight_nvstream_jni_MoonBridge_setVideoPaused(JNIEnv *env, jclass clazz, jboolean paused) {
+    return LiSetVideoPaused(paused);
+}
+
+JNIEXPORT jint JNICALL
 Java_com_limelight_nvstream_jni_MoonBridge_getHostFeatureFlags(JNIEnv *env, jclass clazz) {
     return (jint)LiGetHostFeatureFlags();
 }

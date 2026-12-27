@@ -694,7 +694,7 @@
     <string name="title_prevent_packet_loss">Limiter les pertes de paquets</string>
     <string name="summary_prevent_packet_loss">À essayer si l’appareil perd des paquets sans raison apparente.</string>
     <string name="title_keep_in_background">Rester connecté en arrière-plan</string>
-    <string name="summary_keep_in_background">Permet de revenir aussitôt au stream après avoir quitté l’application ou verrouillé l’écran. L’image n’est plus décodée, mais le PC continue de l’envoyer.</string>
+    <string name="summary_keep_in_background">Permet de revenir aussitôt au stream après avoir quitté l’application ou verrouillé l’écran. Le PC arrête d’envoyer l’image pendant ce temps, s’il le permet.</string>
     <string name="title_background_timeout">Durée maximale en arrière-plan</string>
     <string name="summary_background_timeout">Déconnecte après ce délai pour économiser la batterie et les données.</string>
     <string name="title_background_audio">Garder le son en arrière-plan</string>

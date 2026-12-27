@@ -808,7 +808,7 @@
     <string name="section_about">About</string>
     <string name="section_about_summary">Version, updates, debugging</string>
     <string name="title_keep_in_background">Stay connected in the background</string>
-    <string name="summary_keep_in_background">Return to the stream instantly after leaving the app or locking the screen. The picture stops being decoded, but the PC keeps sending it.</string>
+    <string name="summary_keep_in_background">Return to the stream instantly after leaving the app or locking the screen. The PC stops sending the picture meanwhile, if it supports that.</string>
     <string name="title_background_timeout">Background time limit</string>
     <string name="summary_background_timeout">Disconnects after this time to save battery and data.</string>
     <string name="title_background_audio">Keep playing sound in the background</string>

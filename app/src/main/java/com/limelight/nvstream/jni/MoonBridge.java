@@ -363,6 +363,9 @@ public class MoonBridge {
 
     public static native int getHostFeatureFlags();
 
+    /** Stops the host from sending video. Older hosts ignore it and keep sending. */
+    public static native int setVideoPaused(boolean paused);
+
     /** Microphone calls must all come from the capture thread. */
     public static native boolean startMicrophone();
 

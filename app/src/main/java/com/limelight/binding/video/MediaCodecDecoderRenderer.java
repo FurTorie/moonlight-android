@@ -1602,6 +1602,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             placeholderSurface = new Surface(placeholderTexture);
             videoDecoder.setOutputSurface(placeholderSurface);
             renderTarget = placeholderSurface;
+            MoonBridge.setVideoPaused(true);
             return true;
         } catch (RuntimeException e) {
             LimeLog.warning("Decoder can't leave its surface: " + e);
@@ -1630,6 +1631,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         waitingForForegroundIdr = true;
         background = false;
         releasePlaceholder();
+        // Only now can the IDR frame that this triggers be displayed
+        MoonBridge.setVideoPaused(false);
         return true;
     }
 
